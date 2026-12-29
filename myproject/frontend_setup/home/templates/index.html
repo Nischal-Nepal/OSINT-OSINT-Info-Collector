@@ -1,11 +1,13 @@
-{% include "admin_base.html" %}
-{% load static %}
+{% extends "admin_base.html" %}
+
+{% block title %}Dashboard | OSINT Workspace{% endblock %}
 
 {% block content %}
-
-<h1>This is home section!</h1>
-
+<section class="page-placeholder" aria-label="Dashboard workspace">
+    <div class="placeholder-card">
+        <iconify-icon icon="mdi:view-dashboard-outline"></iconify-icon>
+        <h1>Dashboard</h1>
+        <p>The OSINT workspace shell is ready.</p>
+    </div>
+</section>
 {% endblock content %}
-
-{% comment %} auta ma vanxu tyo sabbbai lai analisis garara prompt banaidau ta sathi,, yesto vana na suna,, html xuttai ma dau ani ani css xuttai ma dau ani work harara kun kun k  k ma like javascripts ko work ways xuttai section dau ani k file ko name rakhara tyo ka rakhne vandau ani yo chai malay aaila django ma use ganru lagako ho teai vyarar html templtes ma ani image , javascrippt , ani css yo sabbai static vitra rakhxa ani css chai static vitra css vitra file name banayra rakhnixa aaba malai sabbai xuttya dau code kun file create garar k rakham ni vandau taki errror bata basna sakam ,, ani sathi suna malai tyo vitra ko content chaidaina just aaila ko lagi reponsive ani sidbar haru ni reponvie all function haru sabbbai responive banaidauna ani malai navbar ni rakhdau ani sibar ni rakhdau ani yo code harara kun kun section xa tyo section haru rakhdau,, ani navbar ko top ma auta dark ra white banauni option aaila jasto xa testai rakhdau ani aako chai tyo chau ko jun tyo profile ko jasto option xa ani tya duta option xa ni tyo chai rakhdau tyo ke changes garnu pardaina sathi,,, ani just simple auta templete jasto clean banaidau ani aaaila content haru kai banaunu pardaina paxi ma afai banauxu tyo section harara xuttai app banayra ma tyo section ko lagi banauxu so, aaila ko algi just templete jasot clean ramrao banaidauna sathi ani responive chai ramro gari hoss paxi ke problem na hoss k sathi
- {% endcomment %}

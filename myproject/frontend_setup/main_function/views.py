@@ -6,7 +6,7 @@ from django.contrib import messages
 
 class MainFunctionView(View):
     def get(self, request):
-        return render(request, 'admin_base.html')
+        return render(request, 'index.html')
 
 
 class Login(View):

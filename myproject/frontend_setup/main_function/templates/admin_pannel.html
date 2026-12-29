@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Portfolio Admin{% endblock %}</title>
+    <title>{% block title %}OSINT Workspace{% endblock %}</title>
     
     <!-- CSS Files -->
     <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
@@ -20,7 +20,7 @@
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
         <div class="logo">
-            <span class="logo-text">Portfolio</span>
+            <span class="logo-text">OSINT Workspace</span>
         </div>
         <button class="close-btn" id="closeSidebarBtn">
             <iconify-icon icon="radix-icons:cross-2"></iconify-icon>
@@ -30,46 +30,46 @@
     <nav class="sidebar-nav">
         <ul class="nav-menu">
             <li class="nav-item">
-                <a href="#" class="nav-link">
+                <a href="#" class="nav-link active" aria-current="page">
                     <iconify-icon icon="mdi:home-outline"></iconify-icon>
-                    <span>Home</span>
+                    <span>Dashboard</span>
                 </a>
             </li>
             <li class="nav-item">
                 <a href="#" class="nav-link">
-                    <iconify-icon icon="mdi:account-outline"></iconify-icon>
-                    <span>About</span>
+                    <iconify-icon icon="mdi:file-search-outline"></iconify-icon>
+                    <span>Investigations</span>
                 </a>
             </li>
             <li class="nav-item">
                 <a href="#" class="nav-link">
-                    <iconify-icon icon="mdi:code-tags"></iconify-icon>
-                    <span>Skills</span>
+                    <iconify-icon icon="mdi:clipboard-check-outline"></iconify-icon>
+                    <span>Checklists</span>
                 </a>
             </li>
             <li class="nav-item">
                 <a href="#" class="nav-link">
-                    <iconify-icon icon="mdi:folder-multiple-outline"></iconify-icon>
-                    <span>Projects</span>
+                    <iconify-icon icon="mdi:shield-search-outline"></iconify-icon>
+                    <span>Findings &amp; Risks</span>
                 </a>
             </li>
             <li class="nav-item">
                 <a href="#" class="nav-link">
-                    <iconify-icon icon="mdi:briefcase-outline"></iconify-icon>
-                    <span>Experience</span>
+                    <iconify-icon icon="mdi:file-document-outline"></iconify-icon>
+                    <span>Reports</span>
                 </a>
             </li>
             <li class="nav-item">
                 <a href="#" class="nav-link">
-                    <iconify-icon icon="mdi:email-outline"></iconify-icon>
-                    <span>Contact</span>
+                    <iconify-icon icon="mdi:paperclip"></iconify-icon>
+                    <span>Evidence</span>
                 </a>
             </li>
         </ul>
     </nav>
 
     <div class="sidebar-footer">
-        <p>© 2026 Portfolio</p>
+        <p>© 2026 OSINT Workspace</p>
     </div>
 </aside>
 
@@ -84,6 +84,10 @@
             <button class="mobile-toggle-btn" id="mobileToggleBtn">
                 <iconify-icon icon="heroicons:bars-3-solid"></iconify-icon>
             </button>
+            <div class="navbar-title">
+                <span class="navbar-breadcrumb">Workspace</span>
+                <strong>Dashboard</strong>
+            </div>
         </div>
 
         <div class="navbar-right">
@@ -113,9 +117,20 @@
     <!-- CONTENT BLOCK (EMPTY FOR CHILD TEMPLATES) -->
     <div class="content-container">
         {% block content %}
-        <!-- Child templates will insert content here -->
+        <section class="page-placeholder" aria-label="Dashboard workspace">
+            <div class="placeholder-card">
+                <iconify-icon icon="mdi:view-dashboard-outline"></iconify-icon>
+                <h1>Dashboard</h1>
+                <p>The OSINT workspace shell is ready.</p>
+            </div>
+        </section>
         {% endblock %}
     </div>
+
+    <footer class="app-footer">
+        <span>OSINT Workspace</span>
+        <span>Authorized public-information assessment</span>
+    </footer>
 </main>
 
 <!-- JavaScript Files -->
