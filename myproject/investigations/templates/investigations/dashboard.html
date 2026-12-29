@@ -1,0 +1,56 @@
+{% extends "admin_pannel.html" %}
+
+{% block title %}Investigations | OSINT Workspace{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">OSINT Workspace</span>
+        <h1>Investigations</h1>
+    </div>
+    <a class="btn btn-primary" href="{% url 'create_investigation' %}">
+        <iconify-icon icon="mdi:plus"></iconify-icon>
+        New Investigation
+    </a>
+</div>
+
+<section class="metric-grid" aria-label="Workspace summary">
+    <article class="metric-card"><span>Total Investigations</span><strong>{{ total_count }}</strong></article>
+    <article class="metric-card"><span>In Progress</span><strong>{{ in_progress_count }}</strong></article>
+    <article class="metric-card"><span>Completed</span><strong>{{ completed_count }}</strong></article>
+    <article class="metric-card"><span>Findings</span><strong>{{ finding_count }}</strong></article>
+</section>
+
+<form class="filter-bar" method="get">
+    <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search name, organization, or domain">
+    <select name="status">
+        <option value="">All statuses</option>
+        <option value="draft" {% if request.GET.status == 'draft' %}selected{% endif %}>Draft</option>
+        <option value="in_progress" {% if request.GET.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+        <option value="completed" {% if request.GET.status == 'completed' %}selected{% endif %}>Completed</option>
+    </select>
+    <button class="btn btn-secondary" type="submit">Filter</button>
+</form>
+
+<section class="data-card">
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Investigation</th><th>Organization</th><th>Target</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+            <tbody>
+            {% for investigation in investigations %}
+                <tr>
+                    <td><strong>{{ investigation.name }}</strong></td>
+                    <td>{{ investigation.organization|default:"-" }}</td>
+                    <td>{{ investigation.target_domain|default:"-" }}</td>
+                    <td><span class="status status-{{ investigation.status }}">{{ investigation.get_status_display }}</span></td>
+                    <td>{{ investigation.updated_at|date:"M d, Y" }}</td>
+                    <td><a class="text-link" href="{{ investigation.get_absolute_url }}">Open</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="empty-state">No investigations found. Create the first one.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

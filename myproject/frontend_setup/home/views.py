@@ -1,11 +1,11 @@
 
 
 from django.views import View
-from django.shortcuts import render
+from django.shortcuts import redirect
 
 class Home(View):
     def get(self, request):
-        return render(request, 'dashboard.html')
+        return redirect('investigation_dashboard')
     
 class Login(View):
     def get(swlf, request):

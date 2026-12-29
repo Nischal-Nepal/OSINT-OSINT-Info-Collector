@@ -19,7 +19,7 @@ SECRET_KEY = 'django-insecure-change-this'
 
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'testserver']
 
 # ======================
 # INSTALLED APPS
@@ -33,6 +33,7 @@ INSTALLED_APPS = [
 
     'frontend_setup.main_function',
     'frontend_setup.home',
+    'investigations',
 ]
 
 # ======================
@@ -105,6 +106,8 @@ USE_TZ = True
 STATIC_URL = '/static/'
 
 STATIC_ROOT = BASE_DIR / "staticfiles"  # production use
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 # ======================
 # DEFAULT PK

@@ -1,0 +1,37 @@
+{% extends "admin_pannel.html" %}
+{% block title %}Report | OSINT Workspace{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><span class="eyebrow">{{ investigation.name }}</span><h1>Investigation Report</h1></div>
+    <form method="post">{% csrf_token %}<button class="btn btn-primary" type="submit">Create Report Record</button></form>
+</div>
+<section class="data-card report-card">
+    {% if report and report.pdf_file %}
+    <div class="form-actions">
+        <a class="btn btn-primary" href="{% url 'download_report' investigation.pk report.pk %}">Download PDF</a>
+    </div>
+    {% endif %}
+    <h2>{{ investigation.name }}</h2>
+    <p><strong>Organization:</strong> {{ investigation.organization }}</p>
+    <p><strong>Target Domain:</strong> {{ investigation.target_domain }}</p>
+    <p><strong>Scope:</strong> {{ investigation.scope|default:"Not specified" }}</p>
+    <p><strong>Authorization Notes:</strong> {{ investigation.authorization_notes|default:"Not specified" }}</p>
+    <hr>
+    <h3>Collected Information</h3>
+    {% for data in investigation.collected_data.all %}
+    <article class="report-row">
+        <strong>{{ data.checklist_item.category.name }} — {{ data.checklist_item.name }}</strong>
+        <p>{{ data.collected_value|default:"No information entered" }}</p>
+        {% if data.source_url %}<a href="{{ data.source_url }}">{{ data.source_url }}</a>{% endif %}
+    </article>
+    {% empty %}<p class="empty-state">No collected information yet.</p>{% endfor %}
+    <h3>Findings</h3>
+    {% for finding in investigation.findings.all %}
+    <article class="report-row">
+        <strong>{{ finding.title }} — {{ finding.get_severity_display }}</strong>
+        <p>{{ finding.description }}</p>
+        <p><strong>Recommendation:</strong> {{ finding.recommendation|default:"None recorded" }}</p>
+    </article>
+    {% empty %}<p class="empty-state">No findings yet.</p>{% endfor %}
+</section>
+{% endblock %}

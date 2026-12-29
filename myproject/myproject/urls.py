@@ -16,9 +16,15 @@ Including another URLconf
 """
 from django.urls import path, include
 from frontend_setup.home.views import Home
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
     path('', Home.as_view(), name='home'),
     path('home/', include('frontend_setup.home.urls')),
+    path('investigations/', include('investigations.urls')),
     path('', include('frontend_setup.main_function.urls')),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

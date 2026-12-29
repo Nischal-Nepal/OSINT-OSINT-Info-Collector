@@ -1,0 +1,52 @@
+{% extends "admin_pannel.html" %}
+{% block title %}{{ investigation.name }} | OSINT Workspace{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><span class="eyebrow">{{ investigation.organization }}</span><h1>{{ investigation.name }}</h1></div>
+    <div class="heading-actions">
+        <a class="btn btn-secondary" href="{% url 'edit_investigation' investigation.pk %}">Edit</a>
+        <a class="btn btn-primary" href="{% url 'create_finding' investigation.pk %}">Add Finding</a>
+    </div>
+</div>
+
+<section class="investigation-summary">
+    <div><span>Target Domain</span><strong>{{ investigation.target_domain|default:"Not set" }}</strong></div>
+    <div><span>Status</span><strong>{{ investigation.get_status_display }}</strong></div>
+    <div><span>Assessment Date</span><strong>{{ investigation.assessment_date|date:"M d, Y"|default:"Not set" }}</strong></div>
+    <div><span>Checklist Progress</span><strong>{{ progress }}%</strong></div>
+</section>
+
+<div class="progress-track"><div class="progress-bar" style="width: {{ progress }}%"></div></div>
+
+<section class="workspace-grid">
+    <div class="data-card">
+        <div class="card-heading"><h2>Checklist Categories</h2></div>
+        <div class="category-list">
+            {% for category in categories %}
+            <a class="category-row" href="{% url 'checklist_detail' investigation.pk category.pk %}">
+                <span class="category-icon"><iconify-icon icon="mdi:clipboard-outline"></iconify-icon></span>
+                <div><strong>{{ category.name }}</strong><small>{{ category.description|default:"Open checklist items" }}</small></div>
+                <iconify-icon icon="mdi:chevron-right"></iconify-icon>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    <aside class="data-card">
+        <div class="card-heading"><h2>Recent Findings</h2></div>
+        <div class="finding-list">
+            {% for finding in findings %}
+            <a class="finding-row" href="{% url 'edit_finding' investigation.pk finding.pk %}">
+                <span class="severity severity-{{ finding.severity }}">{{ finding.get_severity_display }}</span>
+                <strong>{{ finding.title }}</strong>
+            </a>
+            {% empty %}
+            <p class="empty-state">No findings recorded.</p>
+            {% endfor %}
+        </div>
+        <div class="card-actions">
+            <a class="text-link" href="{% url 'create_evidence' investigation.pk %}">Upload Evidence</a>
+            <a class="text-link" href="{% url 'create_report' investigation.pk %}">Generate Report</a>
+        </div>
+    </aside>
+</section>
+{% endblock %}
