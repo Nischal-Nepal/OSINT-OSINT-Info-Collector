@@ -95,6 +95,30 @@
     </div>
 </section>
 
+{% if is_paginated %}
+<nav class="pagination" aria-label="Investigation pagination">
+    {% if page_obj.has_previous %}
+    <a class="pagination-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+    {% else %}
+    <span class="pagination-link pagination-disabled">Previous</span>
+    {% endif %}
+
+    {% for number in page_obj.paginator.page_range %}
+        {% if number == page_obj.number %}
+        <span class="pagination-link pagination-current">{{ number }}</span>
+        {% else %}
+        <a class="pagination-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ number }}">{{ number }}</a>
+        {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+    <a class="pagination-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+    {% else %}
+    <span class="pagination-link pagination-disabled">Next</span>
+    {% endif %}
+</nav>
+{% endif %}
+
 <div class="modal-backdrop" id="createInvestigationModal" aria-hidden="true">
     <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="createInvestigationTitle">
         <div class="modal-header">

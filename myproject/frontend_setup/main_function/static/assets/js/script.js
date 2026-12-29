@@ -8,6 +8,21 @@
     const mobileToggleBtn = document.getElementById('mobileToggleBtn');
     const closeSidebarBtn = document.getElementById('closeSidebarBtn');
 
+    if (!sidebar || !mainContent) {
+        const themeToggle = document.getElementById('themeToggleBtn');
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        if (themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                const current = document.documentElement.getAttribute('data-theme');
+                const newTheme = current === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+            });
+        }
+        return;
+    }
+
     // Load saved sidebar state
     let isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
 

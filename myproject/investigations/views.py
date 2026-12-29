@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.db.models import Count, Q
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.core.files.base import ContentFile
@@ -120,12 +121,21 @@ def dashboard(request):
         )
     if status:
         investigations = investigations.filter(status=status)
+    paginator = Paginator(investigations, 10)
+    page_number = request.GET.get('page', 1)
+    investigations_page = paginator.get_page(page_number)
+    pagination_query = request.GET.copy()
+    pagination_query.pop('page', None)
+    pagination_query = pagination_query.urlencode()
     create_form = InvestigationForm()
     create_form_data = request.session.pop('create_form_data', None)
     if create_form_data:
         create_form = InvestigationForm(initial=create_form_data)
     context = {
-        'investigations': investigations,
+        'investigations': investigations_page,
+        'page_obj': investigations_page,
+        'is_paginated': investigations_page.has_other_pages(),
+        'pagination_query': pagination_query,
         'total_count': Investigation.objects.count(),
         'completed_count': Investigation.objects.filter(status='completed').count(),
         'in_progress_count': Investigation.objects.filter(status='in_progress').count(),
@@ -245,6 +255,8 @@ def investigation_workspace(request, public_id):
 def checklist_detail(request, public_id, category_id):
     investigation = get_object_or_404(Investigation, public_id=public_id)
     category = get_object_or_404(Category, pk=category_id)
+    if request.method == 'GET':
+        return redirect(investigation)
     if request.method == 'POST':
         item_id = request.POST.get('item_id')
         item = category.items.filter(pk=item_id).first()
@@ -266,25 +278,9 @@ def checklist_detail(request, public_id, category_id):
                         source_url=request.POST.get('source_url', ''),
                     )
                 messages.success(request, f'{item.name} saved.')
-                if request.POST.get('next') == 'workspace':
-                    return redirect(investigation)
-                return redirect('checklist_detail', public_id=public_id, category_id=category_id)
-    collected_map = {
-        data.checklist_item_id: data
-        for data in investigation.collected_data.filter(checklist_item__category=category)
-    }
-    checklist_rows = [
-        {
-            'item': item,
-            'data': collected_map.get(item.pk),
-        }
-        for item in category.items.all()
-    ]
-    return render(request, 'investigations/checklist_detail.html', {
-        'investigation': investigation,
-        'category': category,
-        'checklist_rows': checklist_rows,
-    })
+                return redirect(investigation)
+            messages.error(request, 'Could not save this checklist item.')
+    return redirect(investigation)
 
 
 def create_finding(request, public_id):

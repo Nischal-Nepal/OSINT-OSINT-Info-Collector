@@ -176,7 +176,7 @@ body {
    MAIN CONTENT
 ======================================== */
 .main-content {
-  margin-left: var(--sidebar-width);
+  margin-left: 0;
   transition: var(--transition);
   min-height: 100vh;
 }
@@ -507,6 +507,48 @@ body {
 
 .table-wrap {
   overflow-x: auto;
+}
+
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.pagination-link {
+  min-width: 38px;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--bg-content);
+  color: var(--text-primary);
+  text-decoration: none;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.pagination-link:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.pagination-current {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.pagination-disabled {
+  color: var(--text-secondary);
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 table {
