@@ -21,6 +21,13 @@
 </section>
 
 <div class="progress-track"><div class="progress-bar" style="width: {{ progress }}%"></div></div>
+<section class="checklist-status-summary" aria-label="Checklist status summary">
+    <span><strong>{{ completed_items_count }}</strong> Completed</span>
+    <span><strong>{{ pending_items_count }}</strong> Pending</span>
+    <span><strong>{{ not_applicable_count }}</strong> Not Applicable</span>
+    <span><strong>{{ evidence_count }}</strong> Evidence</span>
+    <span><strong>{{ report_count }}</strong> Reports</span>
+</section>
 
 <section class="workspace-grid">
     <div class="data-card">
@@ -34,7 +41,11 @@
                         <strong>{{ forloop.counter }}. {{ payload.category.name }}</strong>
                         <small>{{ payload.category.description|default:"Open checklist items" }}</small>
                     </div>
-                    <span class="category-count">{{ payload.saved_count }}/{{ payload.rows|length }}</span>
+                    <span class="category-count">
+                        <strong>{{ payload.completed_count }}</strong> completed /
+                        <strong>{{ payload.pending_count }}</strong> pending /
+                        <strong>{{ payload.na_count }}</strong> N/A
+                    </span>
                     <iconify-icon class="accordion-chevron" icon="mdi:chevron-down"></iconify-icon>
                 </summary>
                 <div class="category-items">
@@ -48,6 +59,12 @@
                             {% endif %}
                         </span>
                         <span class="item-name">{{ row.item.name }}</span>
+                        {% if row.data %}
+                        <span class="item-status-label item-status-{{ row.data.status }}">
+                            {{ row.data.get_status_display }}
+                        </span>
+                        {% endif %}
+                        <span class="item-priority priority-{{ row.item.priority }}">{{ row.item.priority|title }}</span>
                         <iconify-icon icon="mdi:chevron-right"></iconify-icon>
                     </button>
                     {% endfor %}
@@ -89,7 +106,7 @@
                     <iconify-icon icon="mdi:close"></iconify-icon>
                 </button>
             </div>
-            <form method="post" action="{% url 'checklist_detail' investigation.public_id payload.category.pk %}" class="checklist-form create-investigation-form">
+            <form method="post" action="{% url 'checklist_detail' investigation.public_id payload.category.pk %}" class="checklist-form create-investigation-form" enctype="multipart/form-data">
                 {% csrf_token %}
                 <input type="hidden" name="item_id" value="{{ item.pk }}">
                 <input type="hidden" name="next" value="workspace">
@@ -99,6 +116,9 @@
                 <div class="form-grid modal-detail-grid">
                     <label>Source URL
                         <input type="url" name="source_url" value="{{ data.source_url|default:'' }}" placeholder="https://">
+                    </label>
+                    <label>Evidence Attachment
+                        <input type="file" name="evidence_file" accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx">
                     </label>
                     <label>Confidence
                         <select name="confidence">

@@ -54,6 +54,7 @@ def ensure_checklist_seed():
         ('Public Documents and Metadata', 'Public documents and unintended metadata exposure.', [
             'PDF Documents', 'Public Reports', 'Company Brochures',
             'Public Presentations', 'Public Job Descriptions', 'Document Metadata',
+            'Publicly Exposed Internal Information',
         ]),
         ('Public Code and Development Information', 'Public development resources.', [
             'Official GitHub Organization', 'Public GitHub Repositories',
@@ -78,14 +79,32 @@ def ensure_checklist_seed():
             defaults={'description': description, 'display_order': category_order},
         )
         for item_order, item_name in enumerate(items, start=1):
-            category.items.get_or_create(
+            priority = (
+                'high'
+                if item_name in {
+                    'Main Domain', 'Subdomains', 'DNS Records', 'Nameservers',
+                    'SSL/TLS Certificate Information', 'Certificate Transparency Records',
+                    'Website IP Address', 'Hosting Provider', 'ASN Information',
+                    'Website Security Headers', 'TLS Configuration',
+                    'Official GitHub Organization', 'Public GitHub Repositories',
+                    'Historical Security Incidents', 'Public Vulnerability Disclosures',
+                    'Security Advisories', 'Publicly Disclosed Outdated Software',
+                }
+                or category_order in (1, 2, 3, 4, 5, 8, 10)
+                else 'medium'
+            )
+            item, _ = category.items.get_or_create(
                 name=item_name,
                 defaults={
                     'description': '',
-                    'priority': 'high' if category_order in (1, 2, 3, 4, 8, 10) else 'medium',
+                    'priority': priority,
                     'display_order': item_order,
                 },
             )
+            if item.priority != priority or item.display_order != item_order:
+                item.priority = priority
+                item.display_order = item_order
+                item.save(update_fields=['priority', 'display_order'])
 
 
 def dashboard(request):
@@ -188,6 +207,18 @@ def investigation_workspace(request, public_id):
             'category': category,
             'rows': rows,
             'saved_count': sum(1 for row in rows if row['saved']),
+            'completed_count': sum(
+                1 for row in rows
+                if row['data'] and row['data'].status == 'completed'
+            ),
+            'pending_count': sum(
+                1 for row in rows
+                if row['data'] is None or row['data'].status == 'pending'
+            ),
+            'na_count': sum(
+                1 for row in rows
+                if row['data'] and row['data'].status == 'not_applicable'
+            ),
         })
     total_items = sum(len(payload['rows']) for payload in category_payload)
     completed_items = CollectedData.objects.filter(
@@ -199,6 +230,15 @@ def investigation_workspace(request, public_id):
         'categories': category_payload,
         'progress': progress,
         'findings': investigation.findings.all()[:10],
+        'completed_items_count': completed_items,
+        'pending_items_count': CollectedData.objects.filter(
+            investigation=investigation, status='pending',
+        ).count(),
+        'not_applicable_count': CollectedData.objects.filter(
+            investigation=investigation, status='not_applicable',
+        ).count(),
+        'evidence_count': investigation.evidence.count(),
+        'report_count': investigation.reports.count(),
     })
 
 
@@ -215,6 +255,16 @@ def checklist_detail(request, public_id, category_id):
             form = CollectedDataForm(request.POST, instance=collected)
             if form.is_valid():
                 form.save()
+                evidence_file = request.FILES.get('evidence_file')
+                if evidence_file:
+                    from .models import Evidence
+                    Evidence.objects.create(
+                        investigation=investigation,
+                        collected_data=collected,
+                        file=evidence_file,
+                        description=f'Evidence for {item.name}',
+                        source_url=request.POST.get('source_url', ''),
+                    )
                 messages.success(request, f'{item.name} saved.')
                 if request.POST.get('next') == 'workspace':
                     return redirect(investigation)
