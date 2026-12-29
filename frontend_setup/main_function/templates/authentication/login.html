@@ -1,0 +1,59 @@
+{% load static %}
+
+{% block content %}
+<div class="login-container" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="login-card" style="background: white; border-radius: 20px; padding: 40px; width: 100%; max-width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.1);">
+        
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h2 style="color: #333; margin-bottom: 10px;">Welcome Back</h2>
+            <p style="color: #666;">Login to your portfolio dashboard</p>
+        </div>
+
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 20px;">
+                <input type="text" 
+                       name="username" 
+                       placeholder="Username" 
+                       required
+                       style="width: 100%; padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 16px; transition: all 0.3s;">
+            </div>
+            
+            <div style="margin-bottom: 25px;">
+                <input type="password" 
+                       name="password" 
+                       placeholder="Password" 
+                       required
+                       style="width: 100%; padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 16px; transition: all 0.3s;">
+            </div>
+            
+            <button type="submit" 
+                    style="width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.2s;">
+                Login
+            </button>
+        </form>
+
+        {% if messages %}
+            <div style="margin-top: 20px;">
+                {% for message in messages %}
+                    <p style="color: #e74c3c; text-align: center; padding: 10px; background: #fde8e8; border-radius: 8px; margin: 5px 0;">
+                        {{ message }}
+                    </p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    input:focus {
+        outline: none;
+        border-color: #667eea !important;
+    }
+    
+    button:hover {
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock content %}
