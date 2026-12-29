@@ -17,13 +17,12 @@ class InvestigationForm(forms.ModelForm):
         model = Investigation
         fields = [
             'name', 'organization', 'target_domain', 'description',
-            'scope', 'authorization_notes', 'assessment_date', 'status',
+            'scope', 'authorization_notes', 'status',
         ]
         widgets = {
             'name': forms.TextInput(attrs={'placeholder': 'e.g. Example Organization Assessment'}),
             'organization': forms.TextInput(attrs={'placeholder': 'Organization name'}),
             'target_domain': forms.TextInput(attrs={'placeholder': 'example.com'}),
-            'assessment_date': forms.DateInput(attrs={'type': 'date'}),
             'description': forms.Textarea(attrs={'rows': 2, 'placeholder': 'Optional investigation description'}),
             'scope': forms.Textarea(attrs={'rows': 2, 'placeholder': 'Optional authorized scope'}),
             'authorization_notes': forms.Textarea(attrs={'rows': 2, 'placeholder': 'Optional authorization details'}),
@@ -32,7 +31,6 @@ class InvestigationForm(forms.ModelForm):
             'name': 'Name',
             'organization': 'Organization',
             'target_domain': 'Target domain',
-            'assessment_date': 'Assessment date',
             'scope': 'Scope',
             'authorization_notes': 'Authorization notes',
             'description': 'Description',

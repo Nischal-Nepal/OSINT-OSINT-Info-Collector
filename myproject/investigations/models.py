@@ -1,5 +1,6 @@
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 
 
 class Investigation(models.Model):
@@ -15,7 +16,7 @@ class Investigation(models.Model):
     description = models.TextField(blank=True)
     scope = models.TextField(blank=True)
     authorization_notes = models.TextField(blank=True)
-    assessment_date = models.DateField(null=True, blank=True)
+    assessed_at = models.DateTimeField(default=timezone.now, editable=False)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

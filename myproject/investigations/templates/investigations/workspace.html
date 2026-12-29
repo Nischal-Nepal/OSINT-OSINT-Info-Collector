@@ -12,7 +12,7 @@
 <section class="investigation-summary">
     <div><span>Target Domain</span><strong>{{ investigation.target_domain|default:"Not set" }}</strong></div>
     <div><span>Status</span><strong>{{ investigation.get_status_display }}</strong></div>
-    <div><span>Assessment Date</span><strong>{{ investigation.assessment_date|date:"M d, Y"|default:"Not set" }}</strong></div>
+    <div><span>Assessment Date &amp; Time</span><strong>{{ investigation.assessed_at|date:"d/m/Y H:i" }}</strong></div>
     <div><span>Checklist Progress</span><strong>{{ progress }}%</strong></div>
 </section>
 
