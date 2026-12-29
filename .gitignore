@@ -1,6 +1,8 @@
-myenv/
-venv/
-__pycache__/
+/myenv/
+/.history/
+/planning.txt
+
+**/__pycache__/
 *.py[cod]
-db.sqlite3
-.env
+**/.env
+
