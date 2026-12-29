@@ -159,24 +159,39 @@ def delete_investigation(request, pk):
 def investigation_workspace(request, pk):
     ensure_checklist_seed()
     investigation = get_object_or_404(Investigation, pk=pk)
-    categories = Category.objects.prefetch_related('items').annotate(
-        completed_count=Count(
-            'items__collected_data',
-            filter=Q(
-                items__collected_data__investigation=investigation,
-                items__collected_data__status='completed',
-            ),
-            distinct=True,
-        ),
-    )
-    total_items = sum(category.items.count() for category in categories)
+    categories = Category.objects.prefetch_related('items')
+    collected_by_item = {
+        data.checklist_item_id: data
+        for data in investigation.collected_data.select_related('checklist_item')
+    }
+    category_payload = []
+    for category in categories:
+        rows = []
+        for item in category.items.all():
+            data = collected_by_item.get(item.pk)
+            saved = bool(
+                data
+                and (
+                    data.collected_value.strip()
+                    or data.source_url
+                    or data.notes.strip()
+                    or data.status in ('completed', 'not_applicable')
+                )
+            )
+            rows.append({'item': item, 'data': data, 'saved': saved})
+        category_payload.append({
+            'category': category,
+            'rows': rows,
+            'saved_count': sum(1 for row in rows if row['saved']),
+        })
+    total_items = sum(len(payload['rows']) for payload in category_payload)
     completed_items = CollectedData.objects.filter(
         investigation=investigation, status='completed',
     ).count()
     progress = round((completed_items / total_items * 100) if total_items else 0)
-    return render(request, 'investigations/workspace.html', {
+    return render(request, 'investigations/workspace_v2.html', {
         'investigation': investigation,
-        'categories': categories,
+        'categories': category_payload,
         'progress': progress,
         'findings': investigation.findings.all()[:10],
     })
@@ -196,6 +211,8 @@ def checklist_detail(request, pk, category_id):
             if form.is_valid():
                 form.save()
                 messages.success(request, f'{item.name} saved.')
+                if request.POST.get('next') == 'workspace':
+                    return redirect(investigation)
                 return redirect('checklist_detail', pk=pk, category_id=category_id)
     collected_map = {
         data.checklist_item_id: data

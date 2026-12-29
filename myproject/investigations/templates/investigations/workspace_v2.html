@@ -1,0 +1,162 @@
+{% extends "admin_pannel.html" %}
+{% block title %}{{ investigation.name }} | OSINT Workspace{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><span class="eyebrow">{{ investigation.organization }}</span><h1>{{ investigation.name }}</h1></div>
+    <div class="heading-actions">
+        <a class="btn btn-secondary" href="{% url 'edit_investigation' investigation.pk %}">Edit</a>
+        <a class="btn btn-primary" href="{% url 'create_finding' investigation.pk %}">Add Finding</a>
+    </div>
+</div>
+
+<section class="investigation-summary">
+    <div><span>Target Domain</span><strong>{{ investigation.target_domain|default:"Not set" }}</strong></div>
+    <div><span>Status</span><strong>{{ investigation.get_status_display }}</strong></div>
+    <div><span>Assessment Date &amp; Time</span><strong>{{ investigation.assessed_at|date:"d/m/Y H:i" }}</strong></div>
+    <div><span>Checklist Progress</span><strong>{{ progress }}%</strong></div>
+</section>
+
+<div class="progress-track"><div class="progress-bar" style="width: {{ progress }}%"></div></div>
+
+<section class="workspace-grid">
+    <div class="data-card">
+        <div class="card-heading"><h2>Checklist Categories</h2></div>
+        <div class="category-list">
+            {% for payload in categories %}
+            <details class="category-accordion">
+                <summary class="category-row">
+                    <span class="category-icon"><iconify-icon icon="mdi:clipboard-outline"></iconify-icon></span>
+                    <div>
+                        <strong>{{ forloop.counter }}. {{ payload.category.name }}</strong>
+                        <small>{{ payload.category.description|default:"Open checklist items" }}</small>
+                    </div>
+                    <span class="category-count">{{ payload.saved_count }}/{{ payload.rows|length }}</span>
+                    <iconify-icon class="accordion-chevron" icon="mdi:chevron-down"></iconify-icon>
+                </summary>
+                <div class="category-items">
+                    {% for row in payload.rows %}
+                    <button class="checklist-item-row" type="button" data-modal-target="checklistModal{{ row.item.pk }}">
+                        <span class="item-status">
+                            {% if row.saved %}
+                            <iconify-icon icon="mdi:check-circle" class="item-saved"></iconify-icon>
+                            {% else %}
+                            <span class="item-empty-circle"></span>
+                            {% endif %}
+                        </span>
+                        <span class="item-name">{{ row.item.name }}</span>
+                        <iconify-icon icon="mdi:chevron-right"></iconify-icon>
+                    </button>
+                    {% endfor %}
+                </div>
+            </details>
+            {% endfor %}
+        </div>
+    </div>
+    <aside class="data-card">
+        <div class="card-heading"><h2>Recent Findings</h2></div>
+        <div class="finding-list">
+            {% for finding in findings %}
+            <a class="finding-row" href="{% url 'edit_finding' investigation.pk finding.pk %}">
+                <span class="severity severity-{{ finding.severity }}">{{ finding.get_severity_display }}</span>
+                <strong>{{ finding.title }}</strong>
+            </a>
+            {% empty %}
+            <p class="empty-state">No findings recorded.</p>
+            {% endfor %}
+        </div>
+        <div class="card-actions">
+            <a class="text-link" href="{% url 'create_evidence' investigation.pk %}">Upload Evidence</a>
+            <a class="text-link" href="{% url 'create_report' investigation.pk %}">Generate Report</a>
+        </div>
+    </aside>
+</section>
+
+{% for payload in categories %}
+    {% for row in payload.rows %}
+    {% with item=row.item data=row.data %}
+    <div class="modal-backdrop checklist-modal" id="checklistModal{{ item.pk }}" aria-hidden="true">
+        <section class="modal-panel checklist-modal-panel" role="dialog" aria-modal="true" aria-labelledby="checklistTitle{{ item.pk }}">
+            <div class="modal-header">
+                <div>
+                    <span class="eyebrow">{{ payload.category.name }}</span>
+                    <h2 id="checklistTitle{{ item.pk }}">{{ item.name }}</h2>
+                </div>
+                <button class="modal-close checklist-modal-close" type="button" aria-label="Close">
+                    <iconify-icon icon="mdi:close"></iconify-icon>
+                </button>
+            </div>
+            <form method="post" action="{% url 'checklist_detail' investigation.pk payload.category.pk %}" class="checklist-form create-investigation-form">
+                {% csrf_token %}
+                <input type="hidden" name="item_id" value="{{ item.pk }}">
+                <input type="hidden" name="next" value="workspace">
+                <label>Collected Information
+                    <textarea name="collected_value" rows="4">{{ data.collected_value|default:"" }}</textarea>
+                </label>
+                <div class="form-grid modal-detail-grid">
+                    <label>Source URL
+                        <input type="url" name="source_url" value="{{ data.source_url|default:'' }}" placeholder="https://">
+                    </label>
+                    <label>Confidence
+                        <select name="confidence">
+                            <option value="low" {% if data.confidence == 'low' %}selected{% endif %}>Low</option>
+                            <option value="medium" {% if not data or data.confidence == 'medium' %}selected{% endif %}>Medium</option>
+                            <option value="high" {% if data.confidence == 'high' %}selected{% endif %}>High</option>
+                        </select>
+                    </label>
+                    <label>Status
+                        <select name="status">
+                            <option value="pending" {% if not data or data.status == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="completed" {% if data.status == 'completed' %}selected{% endif %}>Completed</option>
+                            <option value="not_applicable" {% if data.status == 'not_applicable' %}selected{% endif %}>Not Applicable</option>
+                        </select>
+                    </label>
+                    <label>Notes
+                        <textarea name="notes" rows="3">{{ data.notes|default:'' }}</textarea>
+                    </label>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary checklist-modal-close" type="button">Cancel</button>
+                    <button class="btn btn-primary" type="submit">Save Item</button>
+                </div>
+            </form>
+        </section>
+    </div>
+    {% endwith %}
+    {% endfor %}
+{% endfor %}
+
+<script>
+(function () {
+    function openModal(modal) {
+        if (!modal) return;
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        const field = modal.querySelector('textarea, input, select');
+        if (field) field.focus();
+    }
+    function closeModal(modal) {
+        if (!modal) return;
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+    document.querySelectorAll('[data-modal-target]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            openModal(document.getElementById(button.dataset.modalTarget));
+        });
+    });
+    document.querySelectorAll('.checklist-modal').forEach(function (modal) {
+        modal.querySelectorAll('.checklist-modal-close').forEach(function (button) {
+            button.addEventListener('click', function () { closeModal(modal); });
+        });
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) closeModal(modal);
+        });
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeModal(document.querySelector('.checklist-modal.show'));
+    });
+})();
+</script>
+{% endblock %}

@@ -1,6 +1,7 @@
 {% extends "admin_pannel.html" %}
 {% block title %}{{ investigation.name }} | OSINT Workspace{% endblock %}
 {% block content %}
+<!-- ACCORDION_POPUP_BUILD_V1 -->
 <div class="page-heading">
     <div><span class="eyebrow">{{ investigation.organization }}</span><h1>{{ investigation.name }}</h1></div>
     <div class="heading-actions">
@@ -22,12 +23,34 @@
     <div class="data-card">
         <div class="card-heading"><h2>Checklist Categories</h2></div>
         <div class="category-list">
-            {% for category in categories %}
-            <a class="category-row" href="{% url 'checklist_detail' investigation.pk category.pk %}">
-                <span class="category-icon"><iconify-icon icon="mdi:clipboard-outline"></iconify-icon></span>
-                <div><strong>{{ category.name }}</strong><small>{{ category.description|default:"Open checklist items" }}</small></div>
-                <iconify-icon icon="mdi:chevron-right"></iconify-icon>
-            </a>
+            {% for payload in categories %}
+            <details class="category-accordion">
+                <summary class="category-row">
+                    <span class="category-icon"><iconify-icon icon="mdi:clipboard-outline"></iconify-icon></span>
+                    <div>
+                        <strong>{{ forloop.counter }}. {{ payload.category.name }}</strong>
+                        <small>{{ payload.category.description|default:"Open checklist items" }}</small>
+                    </div>
+                    <span class="category-count">{{ payload.saved_count }}/{{ payload.rows|length }}</span>
+                    <iconify-icon class="accordion-chevron" icon="mdi:chevron-down"></iconify-icon>
+                </summary>
+                <div class="category-items">
+                    {% for row in payload.rows %}
+                    <button class="checklist-item-row" type="button"
+                            data-modal-target="checklistModal{{ row.item.pk }}">
+                        <span class="item-status">
+                            {% if row.saved %}
+                            <iconify-icon icon="mdi:check-circle" class="item-saved"></iconify-icon>
+                            {% else %}
+                            <span class="item-empty-circle"></span>
+                            {% endif %}
+                        </span>
+                        <span class="item-name">{{ row.item.name }}</span>
+                        <iconify-icon icon="mdi:chevron-right"></iconify-icon>
+                    </button>
+                    {% endfor %}
+                </div>
+            </details>
             {% endfor %}
         </div>
     </div>
@@ -49,4 +72,104 @@
         </div>
     </aside>
 </section>
+
+{% for payload in categories %}
+    {% for row in payload.rows %}
+    {% with item=row.item data=row.data %}
+    <div class="modal-backdrop checklist-modal" id="checklistModal{{ item.pk }}" aria-hidden="true">
+        <section class="modal-panel checklist-modal-panel" role="dialog" aria-modal="true" aria-labelledby="checklistTitle{{ item.pk }}">
+            <div class="modal-header">
+                <div>
+                    <span class="eyebrow">{{ payload.category.name }}</span>
+                    <h2 id="checklistTitle{{ item.pk }}">{{ item.name }}</h2>
+                </div>
+                <button class="modal-close checklist-modal-close" type="button" aria-label="Close">
+                    <iconify-icon icon="mdi:close"></iconify-icon>
+                </button>
+            </div>
+            <form method="post"
+                  action="{% url 'checklist_detail' investigation.pk payload.category.pk %}"
+                  class="checklist-form create-investigation-form">
+                {% csrf_token %}
+                <input type="hidden" name="item_id" value="{{ item.pk }}">
+                <input type="hidden" name="next" value="workspace">
+                <label>Collected Information
+                    <textarea name="collected_value" rows="4">{{ data.collected_value|default:"" }}</textarea>
+                </label>
+                <div class="form-grid modal-detail-grid">
+                    <label>Source URL
+                        <input type="url" name="source_url" value="{{ data.source_url|default:'' }}" placeholder="https://">
+                    </label>
+                    <label>Confidence
+                        <select name="confidence">
+                            <option value="low" {% if data.confidence == 'low' %}selected{% endif %}>Low</option>
+                            <option value="medium" {% if not data or data.confidence == 'medium' %}selected{% endif %}>Medium</option>
+                            <option value="high" {% if data.confidence == 'high' %}selected{% endif %}>High</option>
+                        </select>
+                    </label>
+                    <label>Status
+                        <select name="status">
+                            <option value="pending" {% if not data or data.status == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="completed" {% if data.status == 'completed' %}selected{% endif %}>Completed</option>
+                            <option value="not_applicable" {% if data.status == 'not_applicable' %}selected{% endif %}>Not Applicable</option>
+                        </select>
+                    </label>
+                    <label>Notes
+                        <textarea name="notes" rows="3">{{ data.notes|default:'' }}</textarea>
+                    </label>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary checklist-modal-close" type="button">Cancel</button>
+                    <button class="btn btn-primary" type="submit">Save Item</button>
+                </div>
+            </form>
+        </section>
+    </div>
+    {% endwith %}
+    {% endfor %}
+{% endfor %}
+
+<script>
+(function () {
+    function openChecklistModal(modal) {
+        if (!modal) return;
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        const field = modal.querySelector('textarea, input, select');
+        if (field) field.focus();
+    }
+
+    function closeChecklistModal(modal) {
+        if (!modal) return;
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('[data-modal-target]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            openChecklistModal(document.getElementById(button.dataset.modalTarget));
+        });
+    });
+
+    document.querySelectorAll('.checklist-modal').forEach(function (modal) {
+        modal.querySelectorAll('.checklist-modal-close').forEach(function (button) {
+            button.addEventListener('click', function () {
+                closeChecklistModal(modal);
+            });
+        });
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) closeChecklistModal(modal);
+        });
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            const openModal = document.querySelector('.checklist-modal.show');
+            closeChecklistModal(openModal);
+        }
+    });
+})();
+</script>
 {% endblock %}
