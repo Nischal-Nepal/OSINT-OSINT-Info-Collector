@@ -8,7 +8,7 @@
 <section class="data-card report-card">
     {% if report and report.pdf_file %}
     <div class="form-actions">
-        <a class="btn btn-primary" href="{% url 'download_report' investigation.pk report.pk %}">Download PDF</a>
+        <a class="btn btn-primary" href="{% url 'download_report' investigation.public_id report.pk %}">Download PDF</a>
     </div>
     {% endif %}
     <h2>{{ investigation.name }}</h2>

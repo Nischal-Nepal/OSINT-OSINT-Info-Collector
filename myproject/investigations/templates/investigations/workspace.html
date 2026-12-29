@@ -5,8 +5,12 @@
 <div class="page-heading">
     <div><span class="eyebrow">{{ investigation.organization }}</span><h1>{{ investigation.name }}</h1></div>
     <div class="heading-actions">
-        <a class="btn btn-secondary" href="{% url 'edit_investigation' investigation.pk %}">Edit</a>
-        <a class="btn btn-primary" href="{% url 'create_finding' investigation.pk %}">Add Finding</a>
+        <a class="btn btn-secondary" href="{% url 'investigation_dashboard' %}">
+            <iconify-icon icon="mdi:arrow-left"></iconify-icon>
+            Back
+        </a>
+        <a class="btn btn-secondary" href="{% url 'edit_investigation' investigation.public_id %}">Edit</a>
+        <a class="btn btn-primary" href="{% url 'create_finding' investigation.public_id %}">Add Finding</a>
     </div>
 </div>
 
@@ -58,7 +62,7 @@
         <div class="card-heading"><h2>Recent Findings</h2></div>
         <div class="finding-list">
             {% for finding in findings %}
-            <a class="finding-row" href="{% url 'edit_finding' investigation.pk finding.pk %}">
+            <a class="finding-row" href="{% url 'edit_finding' investigation.public_id finding.pk %}">
                 <span class="severity severity-{{ finding.severity }}">{{ finding.get_severity_display }}</span>
                 <strong>{{ finding.title }}</strong>
             </a>
@@ -67,8 +71,8 @@
             {% endfor %}
         </div>
         <div class="card-actions">
-            <a class="text-link" href="{% url 'create_evidence' investigation.pk %}">Upload Evidence</a>
-            <a class="text-link" href="{% url 'create_report' investigation.pk %}">Generate Report</a>
+            <a class="text-link" href="{% url 'create_evidence' investigation.public_id %}">Upload Evidence</a>
+            <a class="text-link" href="{% url 'create_report' investigation.public_id %}">Generate Report</a>
         </div>
     </aside>
 </section>
@@ -88,7 +92,7 @@
                 </button>
             </div>
             <form method="post"
-                  action="{% url 'checklist_detail' investigation.pk payload.category.pk %}"
+                  action="{% url 'checklist_detail' investigation.public_id payload.category.pk %}"
                   class="checklist-form create-investigation-form">
                 {% csrf_token %}
                 <input type="hidden" name="item_id" value="{{ item.pk }}">

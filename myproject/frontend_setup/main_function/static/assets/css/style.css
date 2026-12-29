@@ -18,6 +18,10 @@
   --hover-bg: #f1f5f9;
   --primary-color: #3b82f6;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --checklist-list-bg: #ffffff;
+  --checklist-row-bg: #f8fafc;
+  --checklist-row-hover: #eef4ff;
+  --checklist-input-bg: #ffffff;
 }
 
 [data-theme="dark"] {
@@ -31,6 +35,10 @@
   --hover-bg: #334155;
   --primary-color: #60a5fa;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --checklist-list-bg: #172033;
+  --checklist-row-bg: #1e293b;
+  --checklist-row-hover: #2a3a51;
+  --checklist-input-bg: #111827;
 }
 
 * {
@@ -680,6 +688,11 @@ th {
   transform: rotate(180deg);
 }
 
+.category-accordion[open] > .category-row {
+  background: var(--checklist-row-bg);
+  color: var(--text-primary);
+}
+
 .accordion-chevron {
   transition: transform 0.2s ease;
 }
@@ -693,7 +706,7 @@ th {
 
 .category-items {
   border-top: 1px solid var(--border-color);
-  background: var(--hover-bg);
+  background: var(--checklist-list-bg);
   padding: 6px 12px 10px;
 }
 
@@ -705,7 +718,7 @@ th {
   gap: 10px;
   border: none;
   border-bottom: 1px solid var(--border-color);
-  background: transparent;
+  background: var(--checklist-row-bg);
   color: var(--text-primary);
   cursor: pointer;
   text-align: left;
@@ -716,7 +729,13 @@ th {
 }
 
 .checklist-item-row:hover {
-  background: var(--bg-content);
+  background: var(--checklist-row-hover);
+  color: var(--text-primary);
+}
+
+.checklist-item-row:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
 }
 
 .item-status {
@@ -729,12 +748,12 @@ th {
 .item-empty-circle {
   width: 16px;
   height: 16px;
-  border: 2px solid var(--border-color);
+  border: 2px solid var(--text-secondary);
   border-radius: 50%;
 }
 
 .item-saved {
-  color: #16a34a;
+  color: #22c55e;
   font-size: 20px;
 }
 
@@ -757,6 +776,28 @@ th {
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 650;
+}
+
+.checklist-modal-panel input,
+.checklist-modal-panel textarea,
+.checklist-modal-panel select {
+  color: var(--text-primary);
+  background: var(--checklist-input-bg);
+  border: 1px solid var(--border-color);
+}
+
+.checklist-modal-panel input::placeholder,
+.checklist-modal-panel textarea::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.checklist-modal-panel input:focus,
+.checklist-modal-panel textarea:focus,
+.checklist-modal-panel select:focus {
+  border-color: var(--primary-color);
+  outline: 2px solid color-mix(in srgb, var(--primary-color) 25%, transparent);
+  outline-offset: 1px;
 }
 
 .checklist-modal-panel .modal-detail-grid {

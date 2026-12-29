@@ -1,6 +1,7 @@
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+import uuid
 
 
 class Investigation(models.Model):
@@ -10,6 +11,7 @@ class Investigation(models.Model):
         ('completed', 'Completed'),
     ]
 
+    public_id = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     name = models.CharField(max_length=200)
     organization = models.CharField(max_length=200)
     target_domain = models.CharField(max_length=255)
@@ -28,7 +30,7 @@ class Investigation(models.Model):
         return self.name
 
     def get_absolute_url(self):
-        return reverse('investigation_workspace', args=[self.pk])
+        return reverse('investigation_workspace', args=[self.public_id])
 
 
 class Category(models.Model):

@@ -20,10 +20,13 @@ from django.conf import settings
 from django.conf.urls.static import static
 from investigations.views import create_investigation
 
+from investigations.views import legacy_investigation_redirect
+
 urlpatterns = [
     path('', Home.as_view(), name='home'),
     path('home/', include('frontend_setup.home.urls')),
     path('investigations/create/', create_investigation, name='create_investigation'),
+    path('investigations/<int:pk>/', legacy_investigation_redirect),
     path('investigations/', include('investigations.urls')),
     path('', include('frontend_setup.main_function.urls')),
 ]

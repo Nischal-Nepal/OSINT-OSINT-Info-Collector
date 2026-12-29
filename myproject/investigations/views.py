@@ -133,8 +133,13 @@ def create_investigation(request):
     return redirect('/investigations/?open_create=1')
 
 
-def edit_investigation(request, pk):
+def legacy_investigation_redirect(request, pk):
     investigation = get_object_or_404(Investigation, pk=pk)
+    return redirect(investigation)
+
+
+def edit_investigation(request, public_id):
+    investigation = get_object_or_404(Investigation, public_id=public_id)
     if request.method == 'POST':
         form = InvestigationForm(request.POST, instance=investigation)
         if form.is_valid():
@@ -149,16 +154,16 @@ def edit_investigation(request, pk):
 
 
 @require_POST
-def delete_investigation(request, pk):
-    investigation = get_object_or_404(Investigation, pk=pk)
+def delete_investigation(request, public_id):
+    investigation = get_object_or_404(Investigation, public_id=public_id)
     investigation.delete()
     messages.success(request, 'Investigation deleted.')
     return redirect('investigation_dashboard')
 
 
-def investigation_workspace(request, pk):
+def investigation_workspace(request, public_id):
     ensure_checklist_seed()
-    investigation = get_object_or_404(Investigation, pk=pk)
+    investigation = get_object_or_404(Investigation, public_id=public_id)
     categories = Category.objects.prefetch_related('items')
     collected_by_item = {
         data.checklist_item_id: data
@@ -197,8 +202,8 @@ def investigation_workspace(request, pk):
     })
 
 
-def checklist_detail(request, pk, category_id):
-    investigation = get_object_or_404(Investigation, pk=pk)
+def checklist_detail(request, public_id, category_id):
+    investigation = get_object_or_404(Investigation, public_id=public_id)
     category = get_object_or_404(Category, pk=category_id)
     if request.method == 'POST':
         item_id = request.POST.get('item_id')
@@ -213,7 +218,7 @@ def checklist_detail(request, pk, category_id):
                 messages.success(request, f'{item.name} saved.')
                 if request.POST.get('next') == 'workspace':
                     return redirect(investigation)
-                return redirect('checklist_detail', pk=pk, category_id=category_id)
+                return redirect('checklist_detail', public_id=public_id, category_id=category_id)
     collected_map = {
         data.checklist_item_id: data
         for data in investigation.collected_data.filter(checklist_item__category=category)
@@ -232,8 +237,8 @@ def checklist_detail(request, pk, category_id):
     })
 
 
-def create_finding(request, pk):
-    investigation = get_object_or_404(Investigation, pk=pk)
+def create_finding(request, public_id):
+    investigation = get_object_or_404(Investigation, public_id=public_id)
     if request.method == 'POST':
         form = FindingForm(request.POST)
         if form.is_valid():
@@ -249,8 +254,8 @@ def create_finding(request, pk):
     })
 
 
-def edit_finding(request, pk, finding_id):
-    investigation = get_object_or_404(Investigation, pk=pk)
+def edit_finding(request, public_id, finding_id):
+    investigation = get_object_or_404(Investigation, public_id=public_id)
     finding = get_object_or_404(Finding, pk=finding_id, investigation=investigation)
     if request.method == 'POST':
         form = FindingForm(request.POST, instance=finding)
@@ -265,8 +270,8 @@ def edit_finding(request, pk, finding_id):
     })
 
 
-def create_evidence(request, pk):
-    investigation = get_object_or_404(Investigation, pk=pk)
+def create_evidence(request, public_id):
+    investigation = get_object_or_404(Investigation, public_id=public_id)
     if request.method == 'POST':
         form = EvidenceForm(request.POST, request.FILES)
         if form.is_valid():
@@ -283,8 +288,8 @@ def create_evidence(request, pk):
     })
 
 
-def create_report(request, pk):
-    investigation = get_object_or_404(Investigation, pk=pk)
+def create_report(request, public_id):
+    investigation = get_object_or_404(Investigation, public_id=public_id)
     if request.method == 'POST':
         version = investigation.reports.count() + 1
         report = Report.objects.create(
@@ -335,10 +340,10 @@ def create_report(request, pk):
     })
 
 
-def download_report(request, pk, report_id):
-    investigation = get_object_or_404(Investigation, pk=pk)
+def download_report(request, public_id, report_id):
+    investigation = get_object_or_404(Investigation, public_id=public_id)
     report = get_object_or_404(Report, pk=report_id, investigation=investigation)
     if not report.pdf_file:
         messages.error(request, 'This report has no PDF file.')
-        return redirect('create_report', pk=pk)
+        return redirect('create_report', public_id=public_id)
     return FileResponse(report.pdf_file.open('rb'), as_attachment=True, filename=report.pdf_file.name.rsplit('/', 1)[-1])
