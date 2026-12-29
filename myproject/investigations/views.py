@@ -101,26 +101,36 @@ def dashboard(request):
         )
     if status:
         investigations = investigations.filter(status=status)
+    create_form = InvestigationForm()
+    create_form_data = request.session.pop('create_form_data', None)
+    if create_form_data:
+        create_form = InvestigationForm(initial=create_form_data)
     context = {
         'investigations': investigations,
         'total_count': Investigation.objects.count(),
         'completed_count': Investigation.objects.filter(status='completed').count(),
         'in_progress_count': Investigation.objects.filter(status='in_progress').count(),
         'finding_count': Finding.objects.count(),
+        'create_form': create_form,
+        'open_create_modal': request.GET.get('open_create') == '1',
     }
     return render(request, 'investigations/dashboard.html', context)
 
 
 def create_investigation(request):
     if request.method == 'POST':
-        form = InvestigationForm(request.POST)
+        submitted = request.POST.copy()
+        if not submitted.get('status'):
+            submitted['status'] = 'draft'
+        form = InvestigationForm(submitted)
         if form.is_valid():
             investigation = form.save()
             messages.success(request, 'Investigation created successfully.')
             return redirect(investigation)
-    else:
-        form = InvestigationForm()
-    return render(request, 'investigations/form.html', {'form': form, 'title': 'Create Investigation'})
+        request.session['create_form_data'] = submitted.dict()
+        messages.error(request, 'Please complete Name, Organization, and Target domain.')
+        return redirect('/investigations/?open_create=1')
+    return redirect('/investigations/?open_create=1')
 
 
 def edit_investigation(request, pk):

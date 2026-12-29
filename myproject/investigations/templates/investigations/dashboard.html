@@ -2,16 +2,56 @@
 
 {% block title %}Investigations | OSINT Workspace{% endblock %}
 
+{% block extra_js %}
+<script>
+(function () {
+    const modal = document.getElementById('createInvestigationModal');
+    const openButton = document.getElementById('openCreateModal');
+    const closeButton = document.getElementById('closeCreateModal');
+    const cancelButton = document.getElementById('cancelCreateModal');
+
+    function openModal() {
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        const firstField = modal.querySelector('input');
+        if (firstField) firstField.focus();
+    }
+
+    function closeModal() {
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    if (openButton) openButton.addEventListener('click', openModal);
+    if (closeButton) closeButton.addEventListener('click', closeModal);
+    if (cancelButton) cancelButton.addEventListener('click', closeModal);
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal.classList.contains('show')) closeModal();
+    });
+    {% if open_create_modal %}
+    openModal();
+    {% elif messages %}
+    openModal();
+    {% endif %}
+})();
+</script>
+{% endblock %}
+
 {% block content %}
 <div class="page-heading">
     <div>
         <span class="eyebrow">OSINT Workspace</span>
         <h1>Investigations</h1>
     </div>
-    <a class="btn btn-primary" href="{% url 'create_investigation' %}">
+    <button class="btn btn-primary" type="button" id="openCreateModal">
         <iconify-icon icon="mdi:plus"></iconify-icon>
         New Investigation
-    </a>
+    </button>
 </div>
 
 <section class="metric-grid" aria-label="Workspace summary">
@@ -53,4 +93,64 @@
         </table>
     </div>
 </section>
+
+<div class="modal-backdrop" id="createInvestigationModal" aria-hidden="true">
+    <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="createInvestigationTitle">
+        <div class="modal-header">
+            <div>
+                <span class="eyebrow">New Assessment</span>
+                <h2 id="createInvestigationTitle">Create Investigation</h2>
+            </div>
+            <button class="modal-close" type="button" id="closeCreateModal" aria-label="Close">
+                <iconify-icon icon="mdi:close"></iconify-icon>
+            </button>
+        </div>
+        <form method="post" action="{% url 'create_investigation' %}" class="create-investigation-form">
+            {% csrf_token %}
+            {% if messages %}
+            <div class="modal-messages">
+                {% for message in messages %}
+                <div class="modal-message modal-message-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <div class="modal-required-grid">
+                <div class="form-field">
+                    {{ create_form.name.label_tag }}{{ create_form.name }}
+                </div>
+                <div class="form-field">
+                    {{ create_form.organization.label_tag }}{{ create_form.organization }}
+                </div>
+                <div class="form-field form-field-full">
+                    {{ create_form.target_domain.label_tag }}{{ create_form.target_domain }}
+                </div>
+            </div>
+
+            <details class="optional-details">
+                <summary>Optional Details</summary>
+                <div class="form-grid modal-detail-grid">
+                    <div class="form-field">
+                        {{ create_form.assessment_date.label_tag }}{{ create_form.assessment_date }}
+                    </div>
+                    <div class="form-field">
+                        {{ create_form.status.label_tag }}{{ create_form.status }}
+                    </div>
+                    <div class="form-field form-field-full">
+                        {{ create_form.description.label_tag }}{{ create_form.description }}
+                    </div>
+                    <div class="form-field form-field-full">
+                        {{ create_form.scope.label_tag }}{{ create_form.scope }}
+                    </div>
+                    <div class="form-field form-field-full">
+                        {{ create_form.authorization_notes.label_tag }}{{ create_form.authorization_notes }}
+                    </div>
+                </div>
+            </details>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" type="button" id="cancelCreateModal">Cancel</button>
+                <button class="btn btn-primary" type="submit">Save Investigation</button>
+            </div>
+        </form>
+    </section>
+</div>
 {% endblock %}
