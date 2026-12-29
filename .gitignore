@@ -6,4 +6,4 @@
 *.py[cod]
 **/.env
 /**/db.sqlite3
-
+/**/myproject/media/evidence
